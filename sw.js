@@ -1,5 +1,9 @@
-const CACHE = "treino-v1";
-const FILES = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
+const CACHE = "treino-v2";
+const FILES = [
+  "./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png",
+  "./fonts/bc-700i.woff2", "./fonts/bc-800i.woff2",
+  "./fonts/barlow-500.woff2", "./fonts/barlow-600.woff2", "./fonts/barlow-700.woff2"
+];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -12,18 +16,28 @@ self.addEventListener("activate", e => {
   );
 });
 
-// Usa o que está salvo no celular primeiro; se tiver internet, atualiza em segundo plano.
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
+  const sameOrigin = new URL(e.request.url).origin === location.origin;
+
+  // Página: tenta a internet primeiro (pega atualizações), sem internet usa a cópia salva.
+  if (e.request.mode === "navigate") {
+    e.respondWith(
+      fetch(e.request).then(r => {
+        if (r && r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); }
+        return r;
+      }).catch(() => caches.match("./index.html"))
+    );
+    return;
+  }
+
+  // Resto (fontes, ícones): usa a cópia salva e atualiza em segundo plano.
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(hit => {
       const net = fetch(e.request).then(r => {
-        if (r && r.ok && new URL(e.request.url).origin === location.origin) {
-          const copy = r.clone();
-          caches.open(CACHE).then(c => c.put(e.request, copy));
-        }
+        if (r && r.ok && sameOrigin) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
         return r;
-      }).catch(() => hit || caches.match("./index.html"));
+      }).catch(() => hit);
       return hit || net;
     })
   );
