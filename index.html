@@ -154,12 +154,24 @@ input.tx:focus{outline:none;border-color:var(--go);box-shadow:0 0 0 3px rgba(107
 .fig svg{position:absolute;inset:0;width:100%;height:100%}
 .fig svg text{font:700 13px Barlow,sans-serif;fill:var(--mute)}
 .fig svg .v{font:800 italic 16px BC,sans-serif;fill:var(--ink)}
-.tl{display:grid;gap:10px;margin-top:12px}
-.tli{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.015);cursor:pointer}
-.tli h4{margin:0;font:800 italic 20px BC,sans-serif;text-transform:uppercase}
-.tli .w{font:800 italic 22px BC,sans-serif;text-align:right;white-space:nowrap}
-.tli .thumbs{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto}
-.tli .thumbs img{width:58px;height:76px;object-fit:cover;border-radius:8px;flex:none;border:1px solid var(--line)}
+.tl{display:grid;gap:14px;margin-top:12px}
+.tli{padding:12px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.015)}
+.tli h4{margin:0 0 10px;font:800 italic 20px BC,sans-serif;text-transform:uppercase;color:var(--mute);cursor:pointer}
+.tli .gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tli .gal img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:pointer;display:block;background:#070a07}
+.tli .nof{grid-column:1/-1;color:var(--mute);font-size:14px;padding:6px 0}
+.tli .wrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.tli .w{font:800 italic 30px BC,sans-serif;white-space:nowrap}
+.tag{font:800 italic 18px BC,sans-serif;padding:4px 12px;border-radius:99px;white-space:nowrap}
+.tag.dn{background:rgba(107,210,63,.14);color:var(--go)}
+.tag.up{background:rgba(255,138,31,.14);color:var(--fire)}
+.tag.eq{background:var(--line);color:var(--mute)}
+.sum{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:8px;color:var(--mute);font-size:14px}
+.sum b{font:800 italic 34px BC,sans-serif;color:var(--go)}
+.sum b.up{color:var(--fire)}
+.cal button.f{color:var(--mute)}
+li input:disabled{opacity:.35;cursor:default}
+.fut{color:var(--fire);font-size:14px;font-weight:600;margin:10px 0 0}
 .viewer{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.94);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
 .viewer img{width:100%;height:100%;object-fit:contain}
 .viewer .vt{font:800 italic 22px BC,sans-serif;text-transform:uppercase;padding:6px 0 10px}
@@ -204,6 +216,7 @@ input.tx:focus{outline:none;border-color:var(--go);box-shadow:0 0 0 3px rgba(107
       <button class="btn" id="clr">Desmarcar</button>
       <button class="btn" id="hoje" hidden>Voltar para hoje</button>
     </div>
+    <p class="fut" id="fut" hidden>Dia futuro: só para ver o treino. Você marca quando o dia chegar.</p>
     <p class="note">Marcar pelo menos 1 exercício já conta o dia na sequência.</p>
   </section>
 
@@ -211,7 +224,7 @@ input.tx:focus{outline:none;border-color:var(--go);box-shadow:0 0 0 3px rgba(107
     <section class="card">
       <div class="calhd"><button id="prev" aria-label="Mês anterior">‹</button><h2 class="d" id="mt"></h2><button id="next" aria-label="Próximo mês">›</button></div>
       <div class="cal" id="cal"></div>
-      <p class="note">Toque num dia que já passou para ver ou corrigir o que você marcou.</p>
+      <p class="note">Toque em qualquer dia para ver o treino. Nos dias que já passaram, dá para corrigir o que você marcou.</p>
     </section>
   </div>
 </main>
@@ -250,7 +263,12 @@ input.tx:focus{outline:none;border-color:var(--go);box-shadow:0 0 0 3px rgba(107
 
   <section class="card">
     <h3 class="d">Evolução</h3>
+    <div class="sum" id="sum"></div>
     <div class="fig" id="fig"><svg id="chart"></svg></div>
+  </section>
+
+  <section class="card">
+    <h3 class="d">Registro</h3>
     <div class="tl" id="tl"></div>
   </section>
 
@@ -394,9 +412,10 @@ function renderList(anim){
   const ids = w.x.map(x=>x.id);
   const shown = done.filter(id => ids.includes(id));
   $("wt").textContent = blank ? "Treino a montar" : (w.t || (w.x.length ? NAMES[selKey] : "Descanso"));
-  const d = parse(selDate), isT = selDate === today();
-  $("dt").textContent = (isT ? "Hoje · " : "") + d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+  const d = parse(selDate), isT = selDate === today(), fut = selDate > today();
+  $("dt").textContent = (isT ? "Hoje · " : fut ? "Próximo · " : "") + d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
   $("hoje").hidden = isT;
+  $("fut").hidden = !fut;
   if(!w.x.length){
     $("list").innerHTML = blank
       ? `<li class="rest">Nenhum treino montado para ${esc(monthName(parse(selDate.slice(0,7))))}.<br>Monte o seu na aba <b>Plano</b>.</li>`
@@ -404,10 +423,10 @@ function renderList(anim){
     $("seg").innerHTML = ""; $("prog").textContent = ""; $("pct").textContent = "";
     $("all").hidden = $("clr").hidden = true;
   } else {
-    $("all").hidden = $("clr").hidden = false;
+    $("all").hidden = $("clr").hidden = fut;
     $("list").innerHTML = w.x.map((x,i) => {
       const extra = (x.n==="MMA"||x.n==="Basquete") ? `<li class="sep">Depois do treino</li>` : "";
-      return extra + `<li><label><input type="checkbox" id="c-${esc(x.id)}" data-id="${esc(x.id)}" ${done.includes(x.id)?"checked":""}><span class="ex">${esc(x.n)}</span><span class="sr">${esc(x.s)}</span></label></li>`;
+      return extra + `<li><label><input type="checkbox" id="c-${esc(x.id)}" data-id="${esc(x.id)}" ${done.includes(x.id)?"checked":""} ${fut?"disabled":""}><span class="ex">${esc(x.n)}</span><span class="sr">${esc(x.s)}</span></label></li>`;
     }).join("");
     const p = shown.length, t = w.x.length;
     $("seg").innerHTML = w.x.map((_,i)=>`<i class="${i<p?"on":""}"></i>`).join("");
@@ -428,7 +447,7 @@ function renderCal(){
   for(let i=0;i<first;i++) h += "<div></div>";
   for(let d=1; d<=n; d++){
     const ds = y+"-"+pad(m+1)+"-"+pad(d);
-    h += `<button data-d="${ds}" class="${did(ds)?"on":""}${ds===t?" t":""}${ds===selDate?" s":""}" ${ds>t?"disabled":""} aria-label="${d}${did(ds)?", treinou":""}">${d}</button>`;
+    h += `<button data-d="${ds}" class="${did(ds)?"on":""}${ds===t?" t":""}${ds===selDate?" s":""}${ds>t?" f":""}" aria-label="${d}${did(ds)?", treinou":""}">${d}</button>`;
   }
   $("cal").innerHTML = h;
 }
@@ -438,6 +457,7 @@ let toastT;
 function toast(s){ const el=$("toast"); el.textContent=s; el.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),2200); }
 
 function setDone(arr){
+  if(selDate > today()) return;
   const before = streak(), wasDone = did(selDate);
   if(arr.length) log[selDate] = {w:selKey, d:[...new Set(arr)]};
   else delete log[selDate];
@@ -634,13 +654,21 @@ function renderEvo(){
   fillImgs($("eph"));
   renderTimeline(); drawChart(); renderBkNote();
 }
+const tagCls = dt => dt === "=" ? "eq" : dt.startsWith("+") ? "up" : "dn";
 function renderTimeline(){
   const ks = Object.keys(info).filter(k => info[k].kg || info[k].ph.length).sort().reverse();
   $("tl").innerHTML = ks.length ? ks.map(k => {
     const v = info[k], dt = diffTxt(k);
-    return `<div class="tli" data-m="${k}"><div><h4>${esc(monthName(parse(k)))}</h4><span class="diff ${dt.startsWith("+")?"up":"dn"}" style="margin:0">${esc(dt)}</span></div><div class="w">${v.kg ? fmtKg(v.kg)+" kg" : "—"}</div>${v.ph.length ? `<div class="thumbs">${v.ph.map(id=>`<img data-ph="${esc(id)}" alt="">`).join("")}</div>` : ""}</div>`;
+    const gal = v.ph.length ? v.ph.map(id=>`<img data-ph="${esc(id)}" alt="Foto de ${esc(monthName(parse(k)))}">`).join("") : `<span class="nof">Sem fotos neste mês.</span>`;
+    return `<div class="tli" data-m="${k}"><h4>${esc(monthName(parse(k)))}</h4><div class="gal">${gal}</div>
+      <div class="wrow"><span class="w">${v.kg ? fmtKg(v.kg)+" kg" : "— kg"}</span>${dt ? `<span class="tag ${tagCls(dt)}">${dt === "=" ? "manteve" : esc(dt)}</span>` : ""}</div></div>`;
   }).join("") : `<p class="empty">Registre seu peso e suas fotos todo início de mês para ver sua evolução aqui.</p>`;
   fillImgs($("tl"));
+  const ws = Object.keys(info).filter(k => info[k].kg).sort();
+  if(ws.length >= 2){
+    const d = Math.round((info[ws[ws.length-1]].kg - info[ws[0]].kg) * 10) / 10;
+    $("sum").innerHTML = `<b class="${d > 0 ? "up" : ""}">${d === 0 ? "0" : (d > 0 ? "+" : "−") + fmtKg(Math.abs(d))} kg</b> desde ${esc(monthName(parse(ws[0])).toLowerCase())}`;
+  } else $("sum").innerHTML = ws.length ? `Registre o peso no próximo mês para ver quanto mudou.` : "";
 }
 function drawChart(){
   const s = $("chart"), pts = Object.keys(info).filter(k => info[k].kg).sort().map(k => ({k, v:info[k].kg}));
