@@ -104,6 +104,37 @@ h3{font-size:26px;margin:0}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,140px);background:var(--go);color:#071006;padding:12px 20px;border-radius:14px;font:800 italic 20px BC,sans-serif;text-transform:uppercase;transition:transform .4s cubic-bezier(.3,1.5,.5,1);z-index:5;max-width:90vw;white-space:nowrap;text-align:center;box-shadow:0 8px 30px rgba(107,210,63,.35)}
 .toast.show{transform:translate(-50%,0)}
 @media(min-width:600px){.stats{grid-template-columns:1fr 1fr;max-width:420px}}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px max(16px,4vw) calc(8px + env(safe-area-inset-bottom,0px));background:rgba(7,9,7,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.nav button{height:50px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--mute);font:800 italic 20px BC,sans-serif;text-transform:uppercase;cursor:pointer}
+.nav button.sel{background:var(--deep);border-color:var(--go);color:var(--ink)}
+[hidden]{display:none!important}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ph h2{font-size:26px;margin:0;text-align:center;flex:1}
+.ph button{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:20px;cursor:pointer}
+.status{font-size:14px;color:var(--mute);margin:10px 0 0;text-align:center}
+.status b{color:var(--go)}
+.field{display:block;margin-top:14px}
+.field span{display:block;font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+input.tx{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:#070a07;color:var(--ink);font:600 16px Barlow,sans-serif;padding:0 12px}
+input.tx:focus{outline:none;border-color:var(--go);box-shadow:0 0 0 3px rgba(107,210,63,.18)}
+.erow{display:grid;grid-template-columns:30px minmax(0,1fr) 40px;grid-template-rows:auto auto;gap:6px;align-items:stretch;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.015)}
+.erow .mv{grid-row:1/3}
+.erow .del{grid-row:1/3;grid-column:3;height:auto}
+.erow input[data-f="s"]{grid-column:2;height:40px;font:700 italic 18px BC,sans-serif;color:var(--go)}
+.mv{display:grid;gap:2px}
+.mv button,.del{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:8px;cursor:pointer;font:700 14px Barlow,sans-serif}
+.mv button{height:auto}
+.mv button:disabled{opacity:.25}
+.del{height:46px;font-size:20px}
+.del:hover{color:#ff7a5a;border-color:#5a2a1f}
+.empty{color:var(--mute);text-align:center;padding:18px 0 4px;font-size:15px}
+.clone{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.clone label{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border:1px solid var(--line);border-radius:12px;font-weight:600;font-size:14px;cursor:pointer;text-transform:capitalize}
+.clone input{accent-color:var(--go);width:16px;height:16px}
+.clone label:has(input:checked){border-color:var(--go);background:rgba(107,210,63,.08)}
+.clone label.has{color:var(--go)}
+.rest{color:var(--mute);text-align:center;padding:22px 0;font-size:16px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -127,7 +158,7 @@ h3{font-size:26px;margin:0}
   <div class="week" id="week"></div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="v-treino">
   <section class="card">
     <div class="chips" id="tabs" role="tablist"></div>
     <div class="day" id="day">
@@ -162,31 +193,94 @@ h3{font-size:26px;margin:0}
     </section>
   </div>
 </main>
+
+<main class="wrap" id="v-plano" hidden>
+  <section class="card">
+    <div class="ph"><button id="pprev" aria-label="Mês anterior">‹</button><h2 class="d" id="pmt"></h2><button id="pnext" aria-label="Próximo mês">›</button></div>
+    <p class="status" id="pst"></p>
+    <div class="chips" id="ptabs" style="margin-top:14px"></div>
+    <label class="field"><span>Nome do treino</span><input class="tx" id="ptitle" maxlength="80" placeholder="Ex.: Força superior"></label>
+    <div class="field"><span>Exercícios e séries</span></div>
+    <div id="pex"></div>
+    <div class="acts">
+      <button class="btn main" id="padd">+ Adicionar exercício</button>
+      <button class="btn" id="preset" hidden>Apagar plano deste mês</button>
+    </div>
+    <p class="note">As mudanças são salvas na hora. Deixe o dia sem exercícios para ser dia de descanso.</p>
+  </section>
+
+  <section class="card">
+    <h3 class="d">Clonar mês</h3>
+    <p class="note">Copie o plano de <b id="cfrom"></b> para os meses que escolher. Meses em verde já têm plano próprio e serão substituídos.</p>
+    <div class="clone" id="clone"></div>
+    <div class="acts"><button class="btn main" id="cgo">Copiar plano</button></div>
+  </section>
+</main>
+
+<nav class="nav"><button id="n-treino" class="sel">Treino</button><button id="n-plano">Plano</button></nav>
 <div class="toast" id="toast"></div>
 
 <script>
 {
-const W = {
-  seg:{n:"Segunda",t:"Força superior e hipertrofia",x:[["Barra fixa pronada","4 × 5–8"],["Flexão tradicional","4 × 10–15"],["Remada unilateral com mochila","3 × 12/lado"],["Flexão pike","3 × 6–10"],["Flexão diamante","3 × 8–12"],["Rosca de bíceps com mochila","2 × 12–15"],["Prancha","3 × 40–50s"]]},
-  ter:{n:"Terça",t:"Potência e força de pernas + MMA",x:[["Salto vertical","3 × 4"],["Agachamento búlgaro com mochila","3 × 8/perna"],["Agachamento com mochila","3 × 12"],["Levantamento romeno unilateral com mochila","3 × 10/perna"],["Elevação de panturrilha unilateral","3 × 15/perna"],["Prancha lateral","2 × 30s/lado"],["MMA","1 hora"]]},
-  qua:{n:"Quarta",t:"Corrida + mobilidade",x:[["Corrida","5 km"],["Mobilidade de tornozelos","2 × 40s"],["Mobilidade de quadril","2 × 40s"],["Rotação torácica","2 × 10/lado"],["Alongamento de flexores do quadril","2 × 30s/lado"],["Mobilidade de ombros","2 × 40s"]]},
-  qui:{n:"Quinta",t:"Força funcional e core + MMA",x:[["Barra fixa","3 × 5–7"],["Flexão com pausa de 1 segundo","3 × 10–12"],["Remada unilateral com mochila","3 × 10/lado"],["Dead bug","3 × 10/lado"],["Bird dog","2 × 10/lado"],["Prancha com toque no ombro","2 × 16 alt."],["Bear crawl","3 × 20s"],["MMA","1 hora"]]},
-  sex:{n:"Sexta",t:"Hipertrofia de corpo inteiro",x:[["Flexão tradicional","3 × 12–15"],["Agachamento com mochila","3 × 12–15"],["Barra fixa supinada","3 × 5–8"],["Elevação pélvica unilateral","3 × 12/perna"],["Desenvolvimento de ombros com mochila","2 × 10–12"],["Rosca de bíceps com mochila","2 × 12–15"],["Abdominal reverso","3 × 12–15"]]},
-  sab:{n:"Sábado",t:"Velocidade, agilidade e pliometria + basquete",x:[["Corda de pular","3 × 45s"],["Arrancadas de 5–10 metros","4 × 1"],["Deslocamento lateral rápido","3 × 15s"],["Saltos laterais sobre linha","2 × 6/lado"],["Agachamento com salto","2 × 4"],["Equilíbrio unilateral","2 × 30s/perna"],["Basquete",""]]},
-  dom:{n:"Domingo",t:"Corrida + recuperação",x:[["Corrida","5 km"],["Mobilidade de quadril","2 min"],["Mobilidade de tornozelo","2 min"],["Alongamento posterior de pernas","2 min"],["Mobilidade de coluna","2 min"],["Respiração lenta","2 min"]]}
+const RAW = {
+  seg:["Força superior e hipertrofia",[["Barra fixa pronada","4 × 5–8"],["Flexão tradicional","4 × 10–15"],["Remada unilateral com mochila","3 × 12/lado"],["Flexão pike","3 × 6–10"],["Flexão diamante","3 × 8–12"],["Rosca de bíceps com mochila","2 × 12–15"],["Prancha","3 × 40–50s"]]],
+  ter:["Potência e força de pernas + MMA",[["Salto vertical","3 × 4"],["Agachamento búlgaro com mochila","3 × 8/perna"],["Agachamento com mochila","3 × 12"],["Levantamento romeno unilateral com mochila","3 × 10/perna"],["Elevação de panturrilha unilateral","3 × 15/perna"],["Prancha lateral","2 × 30s/lado"],["MMA","1 hora"]]],
+  qua:["Corrida + mobilidade",[["Corrida","5 km"],["Mobilidade de tornozelos","2 × 40s"],["Mobilidade de quadril","2 × 40s"],["Rotação torácica","2 × 10/lado"],["Alongamento de flexores do quadril","2 × 30s/lado"],["Mobilidade de ombros","2 × 40s"]]],
+  qui:["Força funcional e core + MMA",[["Barra fixa","3 × 5–7"],["Flexão com pausa de 1 segundo","3 × 10–12"],["Remada unilateral com mochila","3 × 10/lado"],["Dead bug","3 × 10/lado"],["Bird dog","2 × 10/lado"],["Prancha com toque no ombro","2 × 16 alt."],["Bear crawl","3 × 20s"],["MMA","1 hora"]]],
+  sex:["Hipertrofia de corpo inteiro",[["Flexão tradicional","3 × 12–15"],["Agachamento com mochila","3 × 12–15"],["Barra fixa supinada","3 × 5–8"],["Elevação pélvica unilateral","3 × 12/perna"],["Desenvolvimento de ombros com mochila","2 × 10–12"],["Rosca de bíceps com mochila","2 × 12–15"],["Abdominal reverso","3 × 12–15"]]],
+  sab:["Velocidade, agilidade e pliometria + basquete",[["Corda de pular","3 × 45s"],["Arrancadas de 5–10 metros","4 × 1"],["Deslocamento lateral rápido","3 × 15s"],["Saltos laterais sobre linha","2 × 6/lado"],["Agachamento com salto","2 × 4"],["Equilíbrio unilateral","2 × 30s/perna"],["Basquete",""]]],
+  dom:["Corrida + recuperação",[["Corrida","5 km"],["Mobilidade de quadril","2 min"],["Mobilidade de tornozelo","2 min"],["Alongamento posterior de pernas","2 min"],["Mobilidade de coluna","2 min"],["Respiração lenta","2 min"]]]
 };
+const NAMES = {seg:"Segunda",ter:"Terça",qua:"Quarta",qui:"Quinta",sex:"Sexta",sab:"Sábado",dom:"Domingo"};
 const KEYS = ["dom","seg","ter","qua","qui","sex","sab"];
 const ORDER = ["seg","ter","qua","qui","sex","sab","dom"];
-const LS = "atleta-treino-v1";
+const DEF = {};
+for(const k of ORDER) DEF[k] = {t:RAW[k][0], x:RAW[k][1].map((e,i)=>({id:k+"-"+i,n:e[0],s:e[1]}))};
+const LS = "atleta-treino-v1", LP = "atleta-planos-v1";
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,"0");
 const iso = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
-const parse = s => {const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const ymOf = d => d.getFullYear()+"-"+pad(d.getMonth()+1);
+const parse = s => {const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d||1)};
 const addD = (d,n) => {const r=new Date(d);r.setDate(r.getDate()+n);return r};
+const addM = (d,n) => new Date(d.getFullYear(), d.getMonth()+n, 1);
 const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const newId = () => "x"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const monthName = d => { const s = d.toLocaleDateString("pt-BR",{month:"long",year:"numeric"}); return s.charAt(0).toUpperCase()+s.slice(1); };
+const monthShort = d => d.toLocaleDateString("pt-BR",{month:"short"}).replace(".","")+" "+String(d.getFullYear()).slice(2);
 
-let log = {};
-try { log = JSON.parse(localStorage.getItem(LS)) || {}; } catch(e) { log = {}; }
+// ---------- dados ----------
+function fixEntry(e){
+  if(!e || !Array.isArray(e.d) || !e.d.length) return null;
+  const w = NAMES[e.w] ? e.w : null;
+  const d = e.d.map(x => Number.isInteger(x) ? (w ? w+"-"+x : null) : (typeof x === "string" ? x : null)).filter(Boolean);
+  return d.length ? {w, d:[...new Set(d)]} : null;
+}
+function validPlan(p){
+  if(!p || typeof p !== "object") return null;
+  const out = {};
+  for(const k of ORDER){
+    const day = p[k] || {};
+    out[k] = {t: typeof day.t === "string" ? day.t.slice(0,80) : "",
+      x: Array.isArray(day.x) ? day.x.filter(e=>e && typeof e.n === "string").map(e=>({id: typeof e.id==="string"&&e.id ? e.id : newId(), n:e.n.slice(0,80), s: typeof e.s==="string" ? e.s.slice(0,30) : ""})) : []};
+  }
+  return out;
+}
+let log = {}, plans = {};
+try { const raw = JSON.parse(localStorage.getItem(LS)) || {}; for(const k of Object.keys(raw)){ const e = fixEntry(raw[k]); if(e) log[k] = e; } } catch(e) {}
+try { const raw = JSON.parse(localStorage.getItem(LP)) || {}; for(const k of Object.keys(raw)){ const p = validPlan(raw[k]); if(/^\d{4}-\d{2}$/.test(k) && p) plans[k] = p; } } catch(e) {}
+function saveLog(){ try{ localStorage.setItem(LS, JSON.stringify(log)); }catch(e){} }
+function savePlans(){ try{ localStorage.setItem(LP, JSON.stringify(plans)); }catch(e){} }
+saveLog();
+
+// plano que vale para um mês: o próprio, senão o último mês anterior com plano, senão o padrão
+function planInfo(ym){
+  if(plans[ym]) return {p:plans[ym], own:true, src:ym};
+  const prev = Object.keys(plans).filter(k => k < ym).sort().pop();
+  return prev ? {p:plans[prev], own:false, src:prev} : {p:DEF, own:false, src:null};
+}
+
 const today = () => iso(new Date());
 let selDate = today();
 let selKey = KEYS[new Date().getDay()];
@@ -195,7 +289,6 @@ let lastStreak = null;
 
 function entry(ds){ return log[ds] || {w:null,d:[]}; }
 function did(ds){ const e = log[ds]; return !!(e && e.d && e.d.length); }
-function saveLocal(){ try{ localStorage.setItem(LS, JSON.stringify(log)); }catch(e){} }
 
 function streak(){
   let d = new Date(), n = 0;
@@ -206,13 +299,11 @@ function streak(){
 function best(){
   const ds = Object.keys(log).filter(did).sort();
   let b = 0, run = 0, prev = null;
-  for(const s of ds){
-    run = (prev && iso(addD(prev,1)) === s) ? run+1 : 1;
-    b = Math.max(b,run); prev = parse(s);
-  }
+  for(const s of ds){ run = (prev && iso(addD(prev,1)) === s) ? run+1 : 1; b = Math.max(b,run); prev = parse(s); }
   return b;
 }
 
+// ---------- tela Treino ----------
 function renderTop(){
   const s = streak(), doneToday = did(today());
   const c = $("cnt");
@@ -227,36 +318,45 @@ function renderTop(){
   const now = new Date(), mon = addD(now, -((now.getDay()+6)%7));
   $("week").innerHTML = ORDER.map((k,i) => {
     const d = addD(mon,i), ds = iso(d);
-    return `<div class="wd">${W[k].n.slice(0,3)}<div class="dot${did(ds)?" on":""}${ds===today()?" today":""}">${d.getDate()}</div></div>`;
+    return `<div class="wd">${NAMES[k].slice(0,3)}<div class="dot${did(ds)?" on":""}${ds===today()?" today":""}">${d.getDate()}</div></div>`;
   }).join("");
 }
+const chips = sel => ORDER.map(k => `<button role="tab" data-k="${k}" class="${k===sel?"sel":""}" aria-selected="${k===sel}" aria-label="${NAMES[k]}">${NAMES[k].slice(0,3)}</button>`).join("");
+function renderTabs(){ $("tabs").innerHTML = chips(selKey); }
 
-function renderTabs(){
-  $("tabs").innerHTML = ORDER.map(k => `<button role="tab" data-k="${k}" class="${k===selKey?"sel":""}" aria-selected="${k===selKey}" aria-label="${W[k].n}">${W[k].n.slice(0,3)}</button>`).join("");
-}
+function dayPlan(){ return planInfo(selDate.slice(0,7)).p[selKey]; }
+function doneIds(){ const e = entry(selDate); return e.w === selKey ? e.d : []; }
 
 function renderList(anim){
-  const w = W[selKey], e = entry(selDate);
-  const done = e.w === selKey ? e.d : [];
-  $("wt").textContent = w.t;
+  const w = dayPlan(), done = doneIds();
+  const ids = w.x.map(x=>x.id);
+  const shown = done.filter(id => ids.includes(id));
+  $("wt").textContent = w.t || (w.x.length ? NAMES[selKey] : "Descanso");
   const d = parse(selDate), isT = selDate === today();
   $("dt").textContent = (isT ? "Hoje · " : "") + d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
   $("hoje").hidden = isT;
-  $("list").innerHTML = w.x.map((x,i) => {
-    const extra = (x[0]==="MMA"||x[0]==="Basquete") ? `<li class="sep">Depois do treino</li>` : "";
-    return extra + `<li><label><input type="checkbox" id="c-${selKey}-${i}" data-i="${i}" ${done.includes(i)?"checked":""}><span class="ex">${esc(x[0])}</span><span class="sr">${esc(x[1])}</span></label></li>`;
-  }).join("");
-  const p = done.length, t = w.x.length;
-  $("seg").innerHTML = w.x.map((_,i)=>`<i class="${i<p?"on":""}"></i>`).join("");
-  $("prog").innerHTML = `<b>${p}</b> de ${t} feitos`;
-  $("pct").textContent = Math.round(p/t*100) + "%";
-  if(e.w && e.w !== selKey && e.d.length) $("prog").innerHTML += ` · marcado: ${W[e.w].n}`;
+  if(!w.x.length){
+    $("list").innerHTML = `<li class="rest">Dia de descanso. Recupere bem!</li>`;
+    $("seg").innerHTML = ""; $("prog").textContent = ""; $("pct").textContent = "";
+    $("all").hidden = $("clr").hidden = true;
+  } else {
+    $("all").hidden = $("clr").hidden = false;
+    $("list").innerHTML = w.x.map((x,i) => {
+      const extra = (x.n==="MMA"||x.n==="Basquete") ? `<li class="sep">Depois do treino</li>` : "";
+      return extra + `<li><label><input type="checkbox" id="c-${esc(x.id)}" data-id="${esc(x.id)}" ${done.includes(x.id)?"checked":""}><span class="ex">${esc(x.n)}</span><span class="sr">${esc(x.s)}</span></label></li>`;
+    }).join("");
+    const p = shown.length, t = w.x.length;
+    $("seg").innerHTML = w.x.map((_,i)=>`<i class="${i<p?"on":""}"></i>`).join("");
+    $("prog").innerHTML = `<b>${p}</b> de ${t} feitos`;
+    $("pct").textContent = Math.round(p/t*100) + "%";
+  }
+  const e = entry(selDate);
+  if(e.w && e.w !== selKey && e.d.length) $("prog").innerHTML += ` · marcado: ${NAMES[e.w]}`;
   if(anim){ const dy=$("day"); dy.style.animation="none"; void dy.offsetWidth; dy.style.animation=""; }
 }
 
 function renderCal(){
-  const mt = calM.toLocaleDateString("pt-BR",{month:"long",year:"numeric"});
-  $("mt").textContent = mt.charAt(0).toUpperCase() + mt.slice(1);
+  $("mt").textContent = monthName(calM);
   const y = calM.getFullYear(), m = calM.getMonth();
   const first = (new Date(y,m,1).getDay()+6)%7, n = new Date(y,m+1,0).getDate();
   const t = today();
@@ -268,7 +368,6 @@ function renderCal(){
   }
   $("cal").innerHTML = h;
 }
-
 function all(anim){ renderTop(); renderTabs(); renderList(anim); renderCal(); }
 
 let toastT;
@@ -276,31 +375,30 @@ function toast(s){ const el=$("toast"); el.textContent=s; el.classList.add("show
 
 function setDone(arr){
   const before = streak(), wasDone = did(selDate);
-  if(arr.length) log[selDate] = {w:selKey,d:arr.sort((a,b)=>a-b)};
+  if(arr.length) log[selDate] = {w:selKey, d:[...new Set(arr)]};
   else delete log[selDate];
-  saveLocal();
+  saveLog();
   all();
-  const after = streak();
+  const after = streak(), w = dayPlan();
   if(!wasDone && did(selDate) && after > before) toast(after === 1 ? "Sequência iniciada!" : `${after} dias seguidos!`);
-  else if(arr.length && arr.length === W[selKey].x.length) toast("Treino completo!");
+  else if(w.x.length && w.x.every(x => arr.includes(x.id))) toast("Treino completo!");
 }
 
 $("list").addEventListener("change", ev => {
-  const i = Number(ev.target.dataset.i);
-  const e = entry(selDate);
-  let d = e.w === selKey ? e.d.slice() : [];
-  d = ev.target.checked ? [...new Set([...d,i])] : d.filter(x=>x!==i);
+  const id = ev.target.dataset.id; if(!id) return;
+  let d = doneIds().slice();
+  d = ev.target.checked ? [...d, id] : d.filter(x=>x!==id);
   setDone(d);
 });
 $("tabs").addEventListener("click", ev => {
   const b = ev.target.closest("button"); if(!b) return;
   selKey = b.dataset.k; renderTabs(); renderList(true);
 });
-$("all").addEventListener("click", () => setDone(W[selKey].x.map((_,i)=>i)));
+$("all").addEventListener("click", () => setDone(dayPlan().x.map(x=>x.id)));
 $("clr").addEventListener("click", () => setDone([]));
 $("hoje").addEventListener("click", () => { selDate = today(); selKey = KEYS[new Date().getDay()]; calM = new Date(); calM.setDate(1); all(true); });
-$("prev").addEventListener("click", () => { calM.setMonth(calM.getMonth()-1); renderCal(); });
-$("next").addEventListener("click", () => { calM.setMonth(calM.getMonth()+1); renderCal(); });
+$("prev").addEventListener("click", () => { calM = addM(calM,-1); renderCal(); });
+$("next").addEventListener("click", () => { calM = addM(calM,1); renderCal(); });
 $("cal").addEventListener("click", ev => {
   const b = ev.target.closest("button[data-d]"); if(!b || b.disabled) return;
   selDate = b.dataset.d;
@@ -308,11 +406,100 @@ $("cal").addEventListener("click", ev => {
   all(true);
   document.querySelector(".card").scrollIntoView({behavior:"smooth",block:"start"});
 });
-document.addEventListener("visibilitychange", () => { if(!document.hidden) renderTop(); });
+document.addEventListener("visibilitychange", () => { if(!document.hidden && !$("v-treino").hidden) renderTop(); });
 
+// ---------- tela Plano ----------
+let pM = new Date(); pM.setDate(1);
+let pKey = KEYS[new Date().getDay()];
+const pYm = () => ymOf(pM);
+
+function ensureOwn(){
+  const k = pYm();
+  if(!plans[k]) plans[k] = clone(planInfo(k).p);
+  return plans[k];
+}
+function renderStatus(){
+  const info = planInfo(pYm());
+  $("pmt").textContent = monthName(pM);
+  $("pst").innerHTML = info.own ? `<b>Plano próprio deste mês</b>` :
+    (info.src ? `Sem plano próprio: usando o de <b>${esc(monthName(parse(info.src)))}</b>. Ao editar, ele vira deste mês.` : `Usando o <b>plano padrão</b>. Ao editar, ele vira deste mês.`);
+  $("preset").hidden = !info.own;
+  $("cfrom").textContent = monthName(pM);
+}
+function renderEditor(){
+  renderStatus();
+  $("ptabs").innerHTML = chips(pKey);
+  const day = planInfo(pYm()).p[pKey];
+  $("ptitle").value = day.t;
+  $("pex").innerHTML = day.x.length ? day.x.map((x,i) => `
+    <div class="erow" data-i="${i}">
+      <div class="mv"><button data-a="up" aria-label="Subir" ${i===0?"disabled":""}>↑</button><button data-a="down" aria-label="Descer" ${i===day.x.length-1?"disabled":""}>↓</button></div>
+      <input class="tx" data-f="n" value="${esc(x.n)}" maxlength="80" placeholder="Exercício" aria-label="Exercício">
+      <input class="tx" data-f="s" value="${esc(x.s)}" maxlength="30" placeholder="3 × 10" aria-label="Séries e repetições">
+      <button class="del" data-a="del" aria-label="Remover">×</button>
+    </div>`).join("") : `<p class="empty">Sem exercícios: dia de descanso.</p>`;
+  renderClone();
+}
+function renderClone(){
+  const opts = [];
+  for(let i=1;i<=12;i++){ const d = addM(pM,i), k = ymOf(d); opts.push(`<label class="${plans[k]?"has":""}"><input type="checkbox" value="${k}">${monthShort(d)}</label>`); }
+  $("clone").innerHTML = opts.join("");
+}
+
+$("ptabs").addEventListener("click", ev => { const b = ev.target.closest("button"); if(!b) return; pKey = b.dataset.k; renderEditor(); });
+$("pprev").addEventListener("click", () => { pM = addM(pM,-1); renderEditor(); });
+$("pnext").addEventListener("click", () => { pM = addM(pM,1); renderEditor(); });
+$("ptitle").addEventListener("input", ev => { const p = ensureOwn(); p[pKey].t = ev.target.value.slice(0,80); savePlans(); renderStatus(); });
+$("pex").addEventListener("input", ev => {
+  const row = ev.target.closest(".erow"), f = ev.target.dataset.f; if(!row || !f) return;
+  const p = ensureOwn(); const x = p[pKey].x[Number(row.dataset.i)]; if(!x) return;
+  x[f] = ev.target.value; savePlans(); renderStatus();
+});
+$("pex").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-a]"); if(!b) return;
+  const i = Number(b.closest(".erow").dataset.i);
+  const xs = ensureOwn()[pKey].x;
+  if(b.dataset.a === "del") xs.splice(i,1);
+  if(b.dataset.a === "up" && i>0) [xs[i-1],xs[i]] = [xs[i],xs[i-1]];
+  if(b.dataset.a === "down" && i<xs.length-1) [xs[i+1],xs[i]] = [xs[i],xs[i+1]];
+  savePlans(); renderEditor();
+});
+$("padd").addEventListener("click", () => {
+  ensureOwn()[pKey].x.push({id:newId(), n:"", s:""});
+  savePlans(); renderEditor();
+  const ins = $("pex").querySelectorAll('input[data-f="n"]'); ins[ins.length-1].focus();
+});
+$("preset").addEventListener("click", () => {
+  if(!confirm(`Apagar o plano de ${monthName(pM)}? Ele volta a usar o plano do mês anterior.`)) return;
+  delete plans[pYm()]; savePlans(); renderEditor(); toast("Plano apagado");
+});
+$("cgo").addEventListener("click", () => {
+  const ks = [...$("clone").querySelectorAll("input:checked")].map(i=>i.value);
+  if(!ks.length){ toast("Escolha pelo menos 1 mês"); return; }
+  const over = ks.filter(k => plans[k]).length;
+  if(over && !confirm(`${over} ${over===1?"mês já tem":"meses já têm"} plano e ${over===1?"será substituído":"serão substituídos"}. Continuar?`)) return;
+  const src = clone(planInfo(pYm()).p);
+  for(const k of ks) plans[k] = clone(src);
+  savePlans(); renderClone();
+  toast(ks.length === 1 ? "Copiado para 1 mês" : `Copiado para ${ks.length} meses`);
+});
+
+// ---------- navegação ----------
+function show(v){
+  const pl = v === "plano";
+  $("v-treino").hidden = pl; $("v-plano").hidden = !pl;
+  document.querySelector("header").hidden = pl;
+  $("n-treino").classList.toggle("sel", !pl); $("n-plano").classList.toggle("sel", pl);
+  if(pl){ pM = parse(selDate.slice(0,7)); pKey = selKey; renderEditor(); } else all(true);
+  window.scrollTo(0,0);
+}
+$("n-treino").addEventListener("click", () => show("treino"));
+$("n-plano").addEventListener("click", () => show("plano"));
+
+// ---------- backup ----------
 $("exp").addEventListener("click", async () => {
   const name = "treino-backup-" + today() + ".json";
-  const blob = new Blob([JSON.stringify({app:"treino",v:1,log})], {type:"application/json"});
+  const blob = new Blob([JSON.stringify({app:"treino",v:2,log,plans})], {type:"application/json"});
   try{
     const f = new File([blob], name, {type:"application/json"});
     if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:"Backup do treino"}); return; }
@@ -330,13 +517,12 @@ $("imp").addEventListener("change", async ev => {
     const data = JSON.parse(await f.text());
     const src = data && data.log ? data.log : data;
     let n = 0;
-    for(const k of Object.keys(src)){
-      const e = src[k];
-      if(/^\d{4}-\d{2}-\d{2}$/.test(k) && e && Array.isArray(e.d) && e.d.length && (!e.w || W[e.w])){
-        log[k] = {w:e.w||null, d:e.d.filter(x=>Number.isInteger(x))}; n++;
-      }
+    for(const k of Object.keys(src || {})){
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(k)) continue;
+      const e = fixEntry(src[k]); if(e){ log[k] = e; n++; }
     }
-    saveLocal(); all();
+    if(data && data.plans) for(const k of Object.keys(data.plans)){ const p = validPlan(data.plans[k]); if(/^\d{4}-\d{2}$/.test(k) && p) plans[k] = p; }
+    saveLog(); savePlans(); all();
     toast(n ? `${n} dias restaurados` : "Nenhum dia no arquivo");
   }catch(e){ toast("Arquivo inválido"); }
 });
