@@ -274,11 +274,17 @@ function saveLog(){ try{ localStorage.setItem(LS, JSON.stringify(log)); }catch(e
 function savePlans(){ try{ localStorage.setItem(LP, JSON.stringify(plans)); }catch(e){} }
 saveLog();
 
-// plano que vale para um mês: o próprio, senão o último mês anterior com plano, senão o padrão
+// O plano padrão vale só até DEF_END. Depois disso, cada mês usa o próprio plano
+// ou o último mês anterior (a partir de NEW_START) que tenha plano; senão fica em branco.
+const DEF_END = "2027-01", NEW_START = "2027-02";
+const BLANK = {};
+for(const k of ORDER) BLANK[k] = {t:"", x:[]};
 function planInfo(ym){
   if(plans[ym]) return {p:plans[ym], own:true, src:ym};
-  const prev = Object.keys(plans).filter(k => k < ym).sort().pop();
-  return prev ? {p:plans[prev], own:false, src:prev} : {p:DEF, own:false, src:null};
+  const floor = ym > DEF_END ? NEW_START : "";
+  const prev = Object.keys(plans).filter(k => k < ym && k >= floor).sort().pop();
+  if(prev) return {p:plans[prev], own:false, src:prev};
+  return ym > DEF_END ? {p:BLANK, own:false, src:null, blank:true} : {p:DEF, own:false, src:null};
 }
 
 const today = () => iso(new Date());
@@ -329,14 +335,17 @@ function doneIds(){ const e = entry(selDate); return e.w === selKey ? e.d : []; 
 
 function renderList(anim){
   const w = dayPlan(), done = doneIds();
+  const blank = !!planInfo(selDate.slice(0,7)).blank;
   const ids = w.x.map(x=>x.id);
   const shown = done.filter(id => ids.includes(id));
-  $("wt").textContent = w.t || (w.x.length ? NAMES[selKey] : "Descanso");
+  $("wt").textContent = blank ? "Treino a montar" : (w.t || (w.x.length ? NAMES[selKey] : "Descanso"));
   const d = parse(selDate), isT = selDate === today();
   $("dt").textContent = (isT ? "Hoje · " : "") + d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
   $("hoje").hidden = isT;
   if(!w.x.length){
-    $("list").innerHTML = `<li class="rest">Dia de descanso. Recupere bem!</li>`;
+    $("list").innerHTML = blank
+      ? `<li class="rest">Nenhum treino montado para ${esc(monthName(parse(selDate.slice(0,7))))}.<br>Monte o seu na aba <b>Plano</b>.</li>`
+      : `<li class="rest">Dia de descanso. Recupere bem!</li>`;
     $("seg").innerHTML = ""; $("prog").textContent = ""; $("pct").textContent = "";
     $("all").hidden = $("clr").hidden = true;
   } else {
@@ -421,8 +430,8 @@ function ensureOwn(){
 function renderStatus(){
   const info = planInfo(pYm());
   $("pmt").textContent = monthName(pM);
-  $("pst").innerHTML = info.own ? `<b>Plano próprio deste mês</b>` :
-    (info.src ? `Sem plano próprio: usando o de <b>${esc(monthName(parse(info.src)))}</b>. Ao editar, ele vira deste mês.` : `Usando o <b>plano padrão</b>. Ao editar, ele vira deste mês.`);
+  $("pst").innerHTML = info.own ? `<b>Plano próprio deste mês</b>` : info.blank ? `<b>Mês em branco.</b> Monte o treino abaixo ou clone outro mês para cá.` :
+    (info.src ?`Sem plano próprio: usando o de <b>${esc(monthName(parse(info.src)))}</b>. Ao editar, ele vira deste mês.` : `Usando o <b>plano padrão</b>. Ao editar, ele vira deste mês.`);
   $("preset").hidden = !info.own;
   $("cfrom").textContent = monthName(pM);
 }
@@ -437,7 +446,7 @@ function renderEditor(){
       <input class="tx" data-f="n" value="${esc(x.n)}" maxlength="80" placeholder="Exercício" aria-label="Exercício">
       <input class="tx" data-f="s" value="${esc(x.s)}" maxlength="30" placeholder="3 × 10" aria-label="Séries e repetições">
       <button class="del" data-a="del" aria-label="Remover">×</button>
-    </div>`).join("") : `<p class="empty">Sem exercícios: dia de descanso.</p>`;
+    </div>`).join("") : (planInfo(pYm()).blank ? `<p class="empty">Nenhum exercício ainda. Toque em “+ Adicionar exercício”.</p>` : `<p class="empty">Sem exercícios: dia de descanso.</p>`);
   renderClone();
 }
 function renderClone(){
