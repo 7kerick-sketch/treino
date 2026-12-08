@@ -129,18 +129,48 @@ input.tx:focus{outline:none;border-color:var(--go);box-shadow:0 0 0 3px rgba(107
 .del{height:46px;font-size:20px}
 .del:hover{color:#ff7a5a;border-color:#5a2a1f}
 .empty{color:var(--mute);text-align:center;padding:18px 0 4px;font-size:15px}
-.clone{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
-.clone label{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;border:1px solid var(--line);border-radius:12px;font-weight:600;font-size:14px;cursor:pointer;text-transform:capitalize}
-.clone input{accent-color:var(--go);width:16px;height:16px}
-.clone label:has(input:checked){border-color:var(--go);background:rgba(107,210,63,.08)}
-.clone label.has{color:var(--go)}
+.nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nav button{font-size:18px}
+.wpill{font:800 italic 17px BC,sans-serif;color:var(--ink);background:var(--panel);cursor:pointer;padding:6px 12px;text-transform:none}
+.wpill small{font:600 12px Barlow,sans-serif;color:var(--mute);margin-left:4px}
+.banner{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:16px;border:1px dashed var(--go);background:rgba(107,210,63,.07);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
+.banner b{display:block;font:800 italic 20px BC,sans-serif;text-transform:uppercase;color:var(--go)}
+.banner span:last-child{margin-left:auto;font-size:22px;color:var(--go)}
+.cpanel{margin-top:12px;display:grid;gap:6px}
+.cpanel button{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#070a07;color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer;text-align:left}
+.cpanel button small{color:var(--mute);font-weight:500;white-space:nowrap}
+.cpanel button:hover{border-color:var(--go)}
+.kg{display:flex;align-items:center;gap:10px}
+.kg input{font:800 italic 30px BC,sans-serif;height:58px;max-width:170px}
+.kg b{font:800 italic 24px BC,sans-serif;color:var(--mute)}
+.diff{font:700 italic 18px BC,sans-serif;margin-left:auto;white-space:nowrap}
+.diff.dn{color:var(--go)}.diff.up{color:var(--fire)}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.photos img,.addph{width:100%;aspect-ratio:3/4;border-radius:12px;object-fit:cover;display:block;background:#070a07;border:1px solid var(--line);cursor:pointer}
+.addph{display:grid;place-items:center;border-style:dashed;color:var(--go);font:700 14px Barlow,sans-serif;text-align:center;padding:8px}
+.addph input{display:none}
+.addph big{display:block;font-size:30px;line-height:1}
+.fig{position:relative;height:200px;margin-top:10px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:700 13px Barlow,sans-serif;fill:var(--mute)}
+.fig svg .v{font:800 italic 16px BC,sans-serif;fill:var(--ink)}
+.tl{display:grid;gap:10px;margin-top:12px}
+.tli{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.015);cursor:pointer}
+.tli h4{margin:0;font:800 italic 20px BC,sans-serif;text-transform:uppercase}
+.tli .w{font:800 italic 22px BC,sans-serif;text-align:right;white-space:nowrap}
+.tli .thumbs{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto}
+.tli .thumbs img{width:58px;height:76px;object-fit:cover;border-radius:8px;flex:none;border:1px solid var(--line)}
+.viewer{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.94);display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.viewer img{width:100%;height:100%;object-fit:contain}
+.viewer .vt{font:800 italic 22px BC,sans-serif;text-transform:uppercase;padding:6px 0 10px}
+.viewer .acts{justify-content:center}
 .rest{color:var(--mute);text-align:center;padding:22px 0;font-size:16px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="wrap">
-  <div class="head"><div class="brand d">Atleta <span>Completo</span></div><span class="pill"><i></i>Offline</span></div>
+  <div class="head"><div class="brand d">Atleta <span>Completo</span></div><button class="pill wpill" id="wpill" aria-label="Peso do mês"></button></div>
   <div class="score">
     <svg class="flame" id="flame" viewBox="0 0 84 100" aria-hidden="true">
       <defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff5a14"/><stop offset="1" stop-color="#ffc43d"/></linearGradient></defs>
@@ -159,6 +189,7 @@ input.tx:focus{outline:none;border-color:var(--go);box-shadow:0 0 0 3px rgba(107
 </header>
 
 <main class="wrap" id="v-treino">
+  <button class="banner" id="nmb" hidden><span><b>Novo mês!</b><span id="nmbt"></span></span><span>›</span></button>
   <section class="card">
     <div class="chips" id="tabs" role="tablist"></div>
     <div class="day" id="day">
@@ -182,15 +213,6 @@ input.tx:focus{outline:none;border-color:var(--go);box-shadow:0 0 0 3px rgba(107
       <div class="cal" id="cal"></div>
       <p class="note">Toque num dia que já passou para ver ou corrigir o que você marcou.</p>
     </section>
-
-    <section class="card">
-      <h3 class="d">Backup</h3>
-      <p class="note">Tudo fica salvo só neste celular. Faça um backup de vez em quando para não perder sua sequência.</p>
-      <div class="bk">
-        <button class="btn main" id="exp">Salvar backup</button>
-        <label class="btn" for="imp">Restaurar backup<input type="file" id="imp" accept=".json,application/json"></label>
-      </div>
-    </section>
   </div>
 </main>
 
@@ -204,20 +226,53 @@ input.tx:focus{outline:none;border-color:var(--go);box-shadow:0 0 0 3px rgba(107
     <div id="pex"></div>
     <div class="acts">
       <button class="btn main" id="padd">+ Adicionar exercício</button>
+      <button class="btn" id="pclone">Clonar mês</button>
       <button class="btn" id="preset" hidden>Apagar plano deste mês</button>
+    </div>
+    <div id="cwrap" hidden>
+      <p class="note">Escolha o mês que você quer copiar para <b id="cto"></b>:</p>
+      <div class="cpanel" id="cpanel"></div>
     </div>
     <p class="note">As mudanças são salvas na hora. Deixe o dia sem exercícios para ser dia de descanso.</p>
   </section>
+</main>
+
+<main class="wrap" id="v-evo" hidden>
+  <section class="card">
+    <div class="ph"><button id="eprev" aria-label="Mês anterior">‹</button><h2 class="d" id="emt"></h2><button id="enext" aria-label="Próximo mês">›</button></div>
+    <p class="status">Informações do mês</p>
+    <label class="field"><span>Peso</span></label>
+    <div class="kg"><input class="tx" id="ekg" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="00,0"><b>kg</b><span class="diff" id="ediff"></span></div>
+    <div class="field"><span>Fotos</span></div>
+    <div class="photos" id="eph"></div>
+    <p class="note">Dica: tire as fotos de frente, lado e costas, sempre no mesmo lugar e com a mesma luz.</p>
+  </section>
 
   <section class="card">
-    <h3 class="d">Clonar mês</h3>
-    <p class="note">Copie o plano de <b id="cfrom"></b> para os meses que escolher. Meses em verde já têm plano próprio e serão substituídos.</p>
-    <div class="clone" id="clone"></div>
-    <div class="acts"><button class="btn main" id="cgo">Copiar plano</button></div>
+    <h3 class="d">Evolução</h3>
+    <div class="fig" id="fig"><svg id="chart"></svg></div>
+    <div class="tl" id="tl"></div>
+  </section>
+
+  <section class="card">
+    <h3 class="d">Backup em arquivo</h3>
+    <p class="note">Tudo fica salvo só neste celular. Antes de trocar de celular, salve o arquivo de backup (com treinos, sequência, peso e fotos) e guarde no Google Drive, WhatsApp ou e-mail. No celular novo, toque em <b>Restaurar backup</b> e escolha o arquivo.</p>
+    <div class="bk">
+      <button class="btn main" id="exp">Baixar arquivo</button>
+      <button class="btn" id="shr">Enviar para Drive / WhatsApp</button>
+      <label class="btn" for="imp">Restaurar backup<input type="file" id="imp" accept=".json,application/json"></label>
+    </div>
+    <p class="note" id="lastbk"></p>
   </section>
 </main>
 
-<nav class="nav"><button id="n-treino" class="sel">Treino</button><button id="n-plano">Plano</button></nav>
+<div class="viewer" id="viewer" hidden>
+  <div class="vt d" id="vt"></div>
+  <img id="vimg" alt="Foto do mês">
+  <div class="acts"><button class="btn" id="vdel">Apagar foto</button><button class="btn main" id="vclose">Fechar</button></div>
+</div>
+
+<nav class="nav"><button id="n-treino" class="sel">Treino</button><button id="n-plano">Plano</button><button id="n-evo">Evolução</button></nav>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -377,7 +432,7 @@ function renderCal(){
   }
   $("cal").innerHTML = h;
 }
-function all(anim){ renderTop(); renderTabs(); renderList(anim); renderCal(); }
+function all(anim){ renderTop(); renderTabs(); renderList(anim); renderCal(); renderWeight(); }
 
 let toastT;
 function toast(s){ const el=$("toast"); el.textContent=s; el.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("show"),2200); }
@@ -433,7 +488,6 @@ function renderStatus(){
   $("pst").innerHTML = info.own ? `<b>Plano próprio deste mês</b>` : info.blank ? `<b>Mês em branco.</b> Monte o treino abaixo ou clone outro mês para cá.` :
     (info.src ?`Sem plano próprio: usando o de <b>${esc(monthName(parse(info.src)))}</b>. Ao editar, ele vira deste mês.` : `Usando o <b>plano padrão</b>. Ao editar, ele vira deste mês.`);
   $("preset").hidden = !info.own;
-  $("cfrom").textContent = monthName(pM);
 }
 function renderEditor(){
   renderStatus();
@@ -447,12 +501,16 @@ function renderEditor(){
       <input class="tx" data-f="s" value="${esc(x.s)}" maxlength="30" placeholder="3 × 10" aria-label="Séries e repetições">
       <button class="del" data-a="del" aria-label="Remover">×</button>
     </div>`).join("") : (planInfo(pYm()).blank ? `<p class="empty">Nenhum exercício ainda. Toque em “+ Adicionar exercício”.</p>` : `<p class="empty">Sem exercícios: dia de descanso.</p>`);
-  renderClone();
+  $("cwrap").hidden = true;
 }
+const countEx = p => ORDER.reduce((a,k)=>a+p[k].x.length,0);
 function renderClone(){
-  const opts = [];
-  for(let i=1;i<=12;i++){ const d = addM(pM,i), k = ymOf(d); opts.push(`<label class="${plans[k]?"has":""}"><input type="checkbox" value="${k}">${monthShort(d)}</label>`); }
-  $("clone").innerHTML = opts.join("");
+  const cur = pYm();
+  const ks = Object.keys(plans).filter(k => k !== cur).sort().reverse();
+  const opts = ks.map(k => `<button data-src="${k}"><span>${esc(monthName(parse(k)))}</span><small>${countEx(plans[k])} exercícios</small></button>`);
+  opts.push(`<button data-src="DEF"><span>Treino original (dez/jan)</span><small>${countEx(DEF)} exercícios</small></button>`);
+  $("cpanel").innerHTML = opts.join("");
+  $("cto").textContent = monthName(pM);
 }
 
 $("ptabs").addEventListener("click", ev => { const b = ev.target.closest("button"); if(!b) return; pKey = b.dataset.k; renderEditor(); });
@@ -482,42 +540,207 @@ $("preset").addEventListener("click", () => {
   if(!confirm(`Apagar o plano de ${monthName(pM)}? Ele volta a usar o plano do mês anterior.`)) return;
   delete plans[pYm()]; savePlans(); renderEditor(); toast("Plano apagado");
 });
-$("cgo").addEventListener("click", () => {
-  const ks = [...$("clone").querySelectorAll("input:checked")].map(i=>i.value);
-  if(!ks.length){ toast("Escolha pelo menos 1 mês"); return; }
-  const over = ks.filter(k => plans[k]).length;
-  if(over && !confirm(`${over} ${over===1?"mês já tem":"meses já têm"} plano e ${over===1?"será substituído":"serão substituídos"}. Continuar?`)) return;
-  const src = clone(planInfo(pYm()).p);
-  for(const k of ks) plans[k] = clone(src);
-  savePlans(); renderClone();
-  toast(ks.length === 1 ? "Copiado para 1 mês" : `Copiado para ${ks.length} meses`);
+$("pclone").addEventListener("click", () => {
+  const w = $("cwrap");
+  if(w.hidden){ renderClone(); w.hidden = false; w.scrollIntoView({behavior:"smooth",block:"nearest"}); } else w.hidden = true;
+});
+$("cpanel").addEventListener("click", ev => {
+  const b = ev.target.closest("button[data-src]"); if(!b) return;
+  const s = b.dataset.src, cur = pYm();
+  const srcName = s === "DEF" ? "o treino original" : monthName(parse(s));
+  if(plans[cur] && !confirm(`Copiar ${srcName} para ${monthName(pM)}? O plano atual de ${monthName(pM)} será substituído.`)) return;
+  plans[cur] = clone(s === "DEF" ? DEF : plans[s]);
+  savePlans(); renderEditor();
+  toast("Mês clonado!");
 });
 
 // ---------- navegação ----------
+let view = "treino";
 function show(v){
-  const pl = v === "plano";
-  $("v-treino").hidden = pl; $("v-plano").hidden = !pl;
-  document.querySelector("header").hidden = pl;
-  $("n-treino").classList.toggle("sel", !pl); $("n-plano").classList.toggle("sel", pl);
-  if(pl){ pM = parse(selDate.slice(0,7)); pKey = selKey; renderEditor(); } else all(true);
+  view = v;
+  for(const k of ["treino","plano","evo"]){ $("v-"+k).hidden = k !== v; $("n-"+k).classList.toggle("sel", k === v); }
+  document.querySelector("header").hidden = v !== "treino";
+  if(v === "plano"){ pM = parse(selDate.slice(0,7)); pKey = selKey; renderEditor(); }
+  else if(v === "evo"){ renderEvo(); }
+  else all(true);
   window.scrollTo(0,0);
 }
 $("n-treino").addEventListener("click", () => show("treino"));
 $("n-plano").addEventListener("click", () => show("plano"));
+$("n-evo").addEventListener("click", () => { eM = new Date(); eM.setDate(1); show("evo"); });
 
-// ---------- backup ----------
-$("exp").addEventListener("click", async () => {
-  const name = "treino-backup-" + today() + ".json";
-  const blob = new Blob([JSON.stringify({app:"treino",v:2,log,plans})], {type:"application/json"});
+// ---------- informações do mês: peso e fotos ----------
+const LI = "atleta-info-v1";
+let info = {};
+try { const raw = JSON.parse(localStorage.getItem(LI)) || {}; for(const k of Object.keys(raw)){ const v = raw[k]; if(/^\d{4}-\d{2}$/.test(k) && v) info[k] = {kg: typeof v.kg === "number" ? v.kg : null, ph: Array.isArray(v.ph) ? v.ph.filter(x=>typeof x==="string") : []}; } } catch(e) {}
+function saveInfo(){ try{ localStorage.setItem(LI, JSON.stringify(info)); }catch(e){} }
+const mi = k => info[k] || (info[k] = {kg:null, ph:[]});
+const fmtKg = n => n.toLocaleString("pt-BR",{minimumFractionDigits:1,maximumFractionDigits:1});
+
+// fotos ficam no banco do navegador (IndexedDB), que aguenta arquivos maiores
+let dbp = null;
+function idb(){
+  if(!dbp) dbp = new Promise((res, rej) => {
+    const r = indexedDB.open("treino-fotos", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("f");
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  return dbp;
+}
+async function tx(mode, fn){
+  const db = await idb();
+  return new Promise((res, rej) => { const t = db.transaction("f", mode); const s = t.objectStore("f"); const out = fn(s); t.oncomplete = () => res(out && out.result); t.onerror = () => rej(t.error); });
+}
+const putPhoto = (id, blob) => tx("readwrite", s => s.put(blob, id));
+const getPhoto = id => tx("readonly", s => s.get(id));
+const delPhoto = id => tx("readwrite", s => s.delete(id));
+const urls = {};
+async function photoUrl(id){
+  if(urls[id]) return urls[id];
+  const b = await getPhoto(id).catch(()=>null);
+  return b ? (urls[id] = URL.createObjectURL(b)) : "";
+}
+async function shrink(file){
+  const url = URL.createObjectURL(file);
   try{
-    const f = new File([blob], name, {type:"application/json"});
-    if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f],title:"Backup do treino"}); return; }
-  }catch(e){ if(e && e.name === "AbortError") return; }
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const m = 1280, r = Math.min(1, m / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * r); c.height = Math.round(img.naturalHeight * r);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(res => c.toBlob(res, "image/jpeg", .82));
+  } finally { URL.revokeObjectURL(url); }
+}
+async function fillImgs(root){
+  for(const im of root.querySelectorAll("img[data-ph]")){ const u = await photoUrl(im.dataset.ph); if(u) im.src = u; }
+}
+
+let eM = new Date(); eM.setDate(1);
+const eYm = () => ymOf(eM);
+function prevKg(ym){ const k = Object.keys(info).filter(x => x < ym && info[x].kg).sort().pop(); return k ? info[k].kg : null; }
+function diffTxt(ym){
+  const cur = info[ym] && info[ym].kg, p = prevKg(ym);
+  if(!cur || !p) return "";
+  const d = Math.round((cur - p) * 10) / 10;
+  return d === 0 ? "=" : (d > 0 ? "+" : "−") + fmtKg(Math.abs(d)) + " kg";
+}
+function renderEvo(){
+  const k = eYm(), v = info[k] || {kg:null, ph:[]};
+  $("emt").textContent = monthName(eM);
+  if(document.activeElement !== $("ekg")) $("ekg").value = v.kg ?? "";
+  const dt = diffTxt(k); $("ediff").textContent = dt ? dt + " no mês" : ""; $("ediff").className = "diff " + (dt.startsWith("+") ? "up" : "dn");
+  $("eph").innerHTML = v.ph.map(id => `<img data-ph="${esc(id)}" alt="Foto de ${esc(monthName(eM))}">`).join("") +
+    `<label class="addph"><input type="file" id="ephin" accept="image/*" multiple><span><big>+</big>Adicionar foto</span></label>`;
+  fillImgs($("eph"));
+  renderTimeline(); drawChart(); renderBkNote();
+}
+function renderTimeline(){
+  const ks = Object.keys(info).filter(k => info[k].kg || info[k].ph.length).sort().reverse();
+  $("tl").innerHTML = ks.length ? ks.map(k => {
+    const v = info[k], dt = diffTxt(k);
+    return `<div class="tli" data-m="${k}"><div><h4>${esc(monthName(parse(k)))}</h4><span class="diff ${dt.startsWith("+")?"up":"dn"}" style="margin:0">${esc(dt)}</span></div><div class="w">${v.kg ? fmtKg(v.kg)+" kg" : "—"}</div>${v.ph.length ? `<div class="thumbs">${v.ph.map(id=>`<img data-ph="${esc(id)}" alt="">`).join("")}</div>` : ""}</div>`;
+  }).join("") : `<p class="empty">Registre seu peso e suas fotos todo início de mês para ver sua evolução aqui.</p>`;
+  fillImgs($("tl"));
+}
+function drawChart(){
+  const s = $("chart"), pts = Object.keys(info).filter(k => info[k].kg).sort().map(k => ({k, v:info[k].kg}));
+  $("fig").hidden = pts.length < 2;
+  if(pts.length < 2) return;
+  const W = s.clientWidth, H = s.clientHeight, L = 18, R = 18, T = 28, B = 26;
+  const vs = pts.map(p=>p.v), lo = Math.min(...vs) - .5, hi = Math.max(...vs) + .5;
+  const x = i => L + (W - L - R) * (pts.length === 1 ? .5 : i / (pts.length - 1));
+  const y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+  const step = W < 520 ? Math.ceil(pts.length / 5) : 1;
+  const line = pts.map((p,i) => (i?"L":"M") + x(i).toFixed(1) + " " + y(p.v).toFixed(1)).join(" ");
+  const area = line + ` L${x(pts.length-1).toFixed(1)} ${H-B} L${x(0).toFixed(1)} ${H-B} Z`;
+  s.innerHTML = `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6bd23f" stop-opacity=".35"/><stop offset="1" stop-color="#6bd23f" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#ga)"/><path d="${line}" fill="none" stroke="#6bd23f" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map((p,i) => `<circle cx="${x(i)}" cy="${y(p.v)}" r="5" fill="#070907" stroke="#6bd23f" stroke-width="3"/>` +
+      ((i % step === 0 || i === pts.length-1) ? `<text class="v" x="${x(i)}" y="${y(p.v)-12}" text-anchor="${i===0?"start":i===pts.length-1?"end":"middle"}">${fmtKg(p.v)}</text><text x="${x(i)}" y="${H-6}" text-anchor="${i===0?"start":i===pts.length-1?"end":"middle"}">${monthShort(parse(p.k))}</text>` : "")).join("")}`;
+}
+const chartRO = new ResizeObserver(() => { if(view === "evo") drawChart(); });
+chartRO.observe($("fig"));
+
+$("eprev").addEventListener("click", () => { eM = addM(eM,-1); renderEvo(); });
+$("enext").addEventListener("click", () => { eM = addM(eM,1); renderEvo(); });
+$("ekg").addEventListener("input", ev => {
+  const n = parseFloat(String(ev.target.value).replace(",", "."));
+  const v = mi(eYm()); v.kg = (n >= 20 && n <= 300) ? Math.round(n*10)/10 : null;
+  saveInfo(); const dt = diffTxt(eYm()); $("ediff").textContent = dt ? dt + " no mês" : ""; $("ediff").className = "diff " + (dt.startsWith("+") ? "up" : "dn");
+  renderTimeline(); drawChart(); renderWeight();
+});
+$("eph").addEventListener("change", async ev => {
+  if(ev.target.id !== "ephin") return;
+  const files = [...ev.target.files]; if(!files.length) return;
+  toast("Salvando foto…");
+  try{
+    for(const f of files){ const b = await shrink(f); const id = newId(); await putPhoto(id, b); mi(eYm()).ph.push(id); }
+    saveInfo(); renderEvo(); renderWeight(); toast(files.length === 1 ? "Foto salva!" : `${files.length} fotos salvas!`);
+  }catch(e){ toast("Não deu para salvar a foto"); }
+});
+let vId = null, vMonth = null;
+async function openViewer(id, m){
+  vId = id; vMonth = m;
+  $("vimg").src = await photoUrl(id);
+  $("vt").textContent = monthName(parse(m));
+  $("viewer").hidden = false;
+}
+$("eph").addEventListener("click", ev => { const im = ev.target.closest("img[data-ph]"); if(im) openViewer(im.dataset.ph, eYm()); });
+$("tl").addEventListener("click", ev => {
+  const im = ev.target.closest("img[data-ph]"), it = ev.target.closest(".tli");
+  if(im && it){ openViewer(im.dataset.ph, it.dataset.m); return; }
+  if(it){ eM = parse(it.dataset.m); renderEvo(); window.scrollTo({top:0,behavior:"smooth"}); }
+});
+$("vclose").addEventListener("click", () => { $("viewer").hidden = true; });
+$("vdel").addEventListener("click", async () => {
+  if(!confirm("Apagar esta foto?")) return;
+  const v = info[vMonth]; if(v) v.ph = v.ph.filter(x => x !== vId);
+  saveInfo(); await delPhoto(vId).catch(()=>{});
+  if(urls[vId]){ URL.revokeObjectURL(urls[vId]); delete urls[vId]; }
+  $("viewer").hidden = true; renderEvo(); toast("Foto apagada");
+});
+
+// peso pequeno no topo + lembrete de início de mês
+function renderWeight(){
+  const now = ymOf(new Date()), cur = info[now];
+  const last = Object.keys(info).filter(k => k <= now && info[k].kg).sort().pop();
+  $("wpill").innerHTML = last ? `${fmtKg(info[last].kg)} kg${last !== now ? `<small>${esc(monthShort(parse(last)))}</small>` : ""}` : "+ Peso";
+  const need = !cur || (!cur.kg && !cur.ph.length);
+  $("nmb").hidden = !need;
+  $("nmbt").textContent = `Registre seu peso e suas fotos de ${monthName(new Date()).split(" ")[0].toLowerCase()}.`;
+}
+const goEvoNow = () => { eM = new Date(); eM.setDate(1); show("evo"); };
+$("wpill").addEventListener("click", goEvoNow);
+$("nmb").addEventListener("click", goEvoNow);
+
+// ---------- backup em arquivo ----------
+const blobToData = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+async function buildBackup(){
+  const photos = {};
+  for(const k of Object.keys(info)) for(const id of info[k].ph){ const b = await getPhoto(id).catch(()=>null); if(b) photos[id] = await blobToData(b); }
+  const name = "treino-backup-" + today() + ".json";
+  return new File([JSON.stringify({app:"treino",v:3,criado:new Date().toISOString(),log,plans,info,photos})], name, {type:"application/json"});
+}
+function markBackup(){ try{ localStorage.setItem("atleta-ultimo-backup", today()); }catch(e){} renderBkNote(); }
+function renderBkNote(){
+  let d = null; try{ d = localStorage.getItem("atleta-ultimo-backup"); }catch(e){}
+  $("lastbk").textContent = d ? `Último backup: ${parse(d).toLocaleDateString("pt-BR")}` : "Você ainda não fez nenhum backup.";
+}
+$("exp").addEventListener("click", async () => {
+  toast("Preparando arquivo…");
+  const f = await buildBackup();
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = name;
+  a.href = URL.createObjectURL(f); a.download = f.name;
   document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-  toast("Backup salvo");
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  markBackup(); toast("Arquivo baixado!");
+});
+$("shr").addEventListener("click", async () => {
+  const f = await buildBackup();
+  try{
+    if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:"Backup do treino"}); markBackup(); return; }
+    toast("Use o botão Baixar arquivo");
+  }catch(e){ if(!e || e.name !== "AbortError") toast("Use o botão Baixar arquivo"); }
 });
 $("imp").addEventListener("change", async ev => {
   const f = ev.target.files[0]; ev.target.value = "";
@@ -531,8 +754,20 @@ $("imp").addEventListener("change", async ev => {
       const e = fixEntry(src[k]); if(e){ log[k] = e; n++; }
     }
     if(data && data.plans) for(const k of Object.keys(data.plans)){ const p = validPlan(data.plans[k]); if(/^\d{4}-\d{2}$/.test(k) && p) plans[k] = p; }
-    saveLog(); savePlans(); all();
-    toast(n ? `${n} dias restaurados` : "Nenhum dia no arquivo");
+    let nf = 0;
+    if(data && data.info) for(const k of Object.keys(data.info)){
+      const v = data.info[k]; if(!/^\d{4}-\d{2}$/.test(k) || !v) continue;
+      const m = mi(k);
+      if(typeof v.kg === "number") m.kg = v.kg;
+      for(const id of (Array.isArray(v.ph) ? v.ph : [])){
+        const du = data.photos && data.photos[id];
+        if(typeof id !== "string" || typeof du !== "string" || !du.startsWith("data:image/")) continue;
+        const b = await (await fetch(du)).blob(); await putPhoto(id, b);
+        if(!m.ph.includes(id)) m.ph.push(id); nf++;
+      }
+    }
+    saveLog(); savePlans(); saveInfo(); all(); if(view === "evo") renderEvo();
+    toast(`${n} ${n===1?"dia":"dias"}${nf ? ` e ${nf} ${nf===1?"foto":"fotos"}` : ""} restaurados`);
   }catch(e){ toast("Arquivo inválido"); }
 });
 
