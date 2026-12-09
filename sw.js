@@ -1,4 +1,4 @@
-const CACHE = "treino-v9";
+const CACHE = "treino-v10";
 const FILES = [
   "./", "./index.html", "./manifest.json", "./sete-192.png", "./sete-512.png",
   "./fonts/bc-700i.woff2", "./fonts/bc-800i.woff2",
