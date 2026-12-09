@@ -9,7 +9,7 @@
   "background_color": "#070907",
   "theme_color": "#070907",
   "icons": [
-    { "src": "haltere-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "haltere-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "sete-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "sete-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
