@@ -1,12 +1,17 @@
-const CACHE = "treino-v11";
+const CACHE = "treino-v12";
 const FILES = [
-  "./", "./index.html", "./manifest.json", "./corredor-192.png", "./corredor-512.png",
+  "./", "./index.html", "./manifest.json", "./corredor-192.png", "./corredor-512.png", "./corredor-180.png",
   "./fonts/bc-700i.woff2", "./fonts/bc-800i.woff2",
   "./fonts/barlow-500.woff2", "./fonts/barlow-600.woff2", "./fonts/barlow-700.woff2"
 ];
 
+// Ao instalar uma versão nova, baixa tudo direto do servidor (ignora cópias antigas do navegador).
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE)
+      .then(c => c.addAll(FILES.map(u => new Request(u, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", e => {
@@ -16,29 +21,22 @@ self.addEventListener("activate", e => {
   );
 });
 
+// Com internet: sempre pega a versão nova (e guarda uma cópia). Sem internet: usa a cópia guardada.
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
-  const sameOrigin = new URL(e.request.url).origin === location.origin;
-
-  // Página: tenta a internet primeiro (pega atualizações), sem internet usa a cópia salva.
-  if (e.request.mode === "navigate") {
-    e.respondWith(
-      fetch(e.request).then(r => {
-        if (r && r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put("./index.html", copy)); }
-        return r;
-      }).catch(() => caches.match("./index.html"))
-    );
-    return;
-  }
-
-  // Resto (fontes, ícones): usa a cópia salva e atualiza em segundo plano.
+  const url = new URL(e.request.url);
+  if (url.origin !== location.origin) return;
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then(hit => {
-      const net = fetch(e.request).then(r => {
-        if (r && r.ok && sameOrigin) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
-        return r;
-      }).catch(() => hit);
-      return hit || net;
-    })
+    fetch(e.request, { cache: "no-cache" }).then(r => {
+      if (r && r.ok) {
+        const copy = r.clone();
+        const key = e.request.mode === "navigate" ? "./index.html" : e.request;
+        caches.open(CACHE).then(c => c.put(key, copy));
+      }
+      return r;
+    }).catch(() =>
+      caches.match(e.request, { ignoreSearch: true })
+        .then(hit => hit || (e.request.mode === "navigate" ? caches.match("./index.html") : undefined))
+    )
   );
 });
